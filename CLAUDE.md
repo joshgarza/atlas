@@ -10,19 +10,11 @@ Atlas is a personal memory service — the foundational layer of a personal assi
 - Team: `JOS`
 - Project: `atlas`
 
-## CLI
+## Project Tools
 
-All commands via:
-```bash
-node --experimental-strip-types /home/josh/coding/claude/task-runner/main/src/cli.ts <command>
-```
-
-```bash
-<cli> add-ticket "Title" --team JOS --project atlas [--description "Details"]
-<cli> run JOS-42
-<cli> review <pr-url>
-<cli> standup --project atlas
-```
+- Create, read, and update Atlas tickets directly in Linear under team `JOS` and project `atlas`.
+- Use the [Platform workflow](/home/josh/coding/projects/platform/worktrees/main/AGENTS.md) to coordinate and verify ticket work.
+- Use Git and GitHub directly for branches and pull requests. Use the Atlas project in Linear to review issue status.
 
 ## Architecture
 
@@ -50,7 +42,7 @@ node --experimental-strip-types /home/josh/coding/claude/task-runner/main/src/cl
 ### Branch Protection
 - **NEVER commit directly to `main`** — a pre-commit hook will reject it
 - **NEVER create merge commits on `main`** — a pre-merge-commit hook will reject it
-- If the Claude Code hook blocks your Edit/Write, you are on the `main` worktree — switch to a feature branch worktree
+- If the Claude Code hook blocks your Edit/Write in the `primary` worktree, switch to a feature branch worktree
 
 ### Shell Commands
 - **NEVER chain shell commands** with `&&`, `||`, or `;` — run each command as a separate Bash tool call. Chained commands bypass the permission system and make it harder to add granular permissions over time.
@@ -63,22 +55,23 @@ node --experimental-strip-types /home/josh/coding/claude/task-runner/main/src/cl
 This repo uses a **bare repo + worktree** layout.
 
 ```
-/home/josh/coding/claude/
-  atlas.git/              # Bare repository (do not work here directly)
+/home/josh/coding/projects/atlas/
+  repo.git/               # Bare repository (do not work here directly)
     hooks/                # Shared git hooks (pre-commit, pre-merge-commit)
-  atlas/                  # Worktrees container (coordination hub)
-    main/                 # main branch (protected, read-only for agents)
+  worktrees/              # Worktree coordination hub
+    primary/              # main branch (protected, read-only for agents)
+    main/                 # Parked task branch
     <feature-worktrees>/  # Created per-task, deleted after merge
 ```
 
 ### How to Work
-- **Start Claude from a worktree directory** (e.g. `atlas/<feature>/`)
+- **Start Claude from a worktree directory** (e.g. `/home/josh/coding/projects/atlas/worktrees/<feature>/`)
 - Each worktree is a full working copy with its own `node_modules` and `data/`
 - Feature worktrees are **temporary** — create for active work, delete after merging
 
 ### Worktree Lifecycle
 
-From the hub directory (`atlas/`):
+From the hub directory (`/home/josh/coding/projects/atlas/worktrees`):
 
 ```bash
 # Create a worktree (handles settings copy, npm install)
@@ -102,8 +95,9 @@ From the hub directory (`atlas/`):
 4. **NEVER auto-merge PRs** — always run the full review-learn-fix cycle before merging. Wait for user approval to merge.
 5. After PR is approved and merged on GitHub:
    ```bash
-   cd /home/josh/coding/claude/atlas/main && git pull origin main
-   cd .. && ./remove-worktree.sh <name>
+   git -C /home/josh/coding/projects/atlas/worktrees/primary pull origin main
+   cd /home/josh/coding/projects/atlas/worktrees
+   ./remove-worktree.sh <name>
    ```
 
 ## Development Commands
