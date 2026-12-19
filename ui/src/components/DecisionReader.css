@@ -1,0 +1,53 @@
+.decision-reader {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(44rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+}
+
+.decision-reader::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.decision-reader-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.decision-reader-header button {
+  flex: none;
+}
+
+.decision-reader h3 {
+  margin-top: 1rem;
+}
+
+.decision-reader-text {
+  margin-top: 0.35rem;
+  white-space: pre-wrap;
+}
+
+.decision-reader button,
+.decision-reader-open {
+  padding: 0.35rem 0.55rem;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.decision-reader-open {
+  margin-top: 0.35rem;
+  max-width: 100%;
+}

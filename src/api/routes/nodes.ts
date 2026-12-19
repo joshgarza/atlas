@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { createNode, getNode, updateNode, listNodes, countNodes, getNodeHistory } from '../../graph/nodes.js';
+import { readDecisionRecall, RecallNodeIdSchema } from '../../graph/decision-recall.js';
 import { getEdgesByNode } from '../../graph/edges.js';
 import { CreateNodeInputSchema, UpdateNodeInputSchema, NodeListQuerySchema, NodeGetQuerySchema, validationHook } from '../schemas.js';
 
@@ -43,6 +44,20 @@ app.get('/nodes/:id', zValidator('query', NodeGetQuerySchema, validationHook), (
     return c.json(node);
   } catch (err) {
     return c.json({ error: (err as Error).message }, 500);
+  }
+});
+
+// Read the current decision and its verified original without recording an access.
+app.get('/nodes/:id/decision-recall', (c) => {
+  const id = RecallNodeIdSchema.safeParse(c.req.param('id'));
+  if (!id.success) return c.json({ error: 'Invalid node ID' }, 400);
+
+  try {
+    const recall = readDecisionRecall(id.data);
+    if (!recall) return c.json({ error: 'Node not found' }, 404);
+    return c.json(recall);
+  } catch {
+    return c.json({ error: 'Could not load the decision' }, 500);
   }
 });
 

@@ -1,5 +1,6 @@
 import type {
   Node,
+  DecisionRecall,
   NodeHistory,
   Edge,
   Event,
@@ -82,6 +83,10 @@ export function updateNode(id: string, input: UpdateNodeInput): Promise<Node> {
   });
 }
 
+export function getDecisionRecall(id: string, signal: AbortSignal): Promise<DecisionRecall> {
+  return request<DecisionRecall>(`/nodes/${encodeURIComponent(id)}/decision-recall`, { signal });
+}
+
 export function getNodeHistory(id: string): Promise<NodeHistory[]> {
   return request<NodeHistory[]>(`/nodes/${id}/history`);
 }
@@ -125,10 +130,10 @@ export function createEvent(input: CreateEventInput): Promise<Event> {
 
 // --- Search ---
 
-export function searchNodes(q: string, limit?: number): Promise<Node[]> {
+export function searchNodes(q: string, limit?: number, signal?: AbortSignal): Promise<Node[]> {
   const qs = new URLSearchParams({ q });
   if (limit != null) qs.set('limit', String(limit));
-  return request<Node[]>(`/search?${qs}`);
+  return request<Node[]>(`/search?${qs}`, { signal });
 }
 
 export function getRelatedNodes(id: string, depth?: number): Promise<Node[]> {

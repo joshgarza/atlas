@@ -114,3 +114,8 @@ export interface PaginatedNodes {
 export interface HealthCheck {
   status: string;
 }
+
+export interface DecisionRecall {
+  decision: { id: string; title: string; content: string };
+  original: { title: string; content: string; source: string } | null;
+}
